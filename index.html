@@ -156,14 +156,14 @@
 
     .server-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 18px;
       margin: 34px 0 24px;
     }
 
     .info-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 18px;
       margin: 0 0 24px;
     }
@@ -466,6 +466,27 @@
         <article class="server-card">
           <div class="server-top">
             <div>
+              <h3 class="server-name">ATM10</h3>
+              <p class="server-desc">Modded Minecraft med den vanlige ATM10-pakken.</p>
+            </div>
+            <div class="server-type">⚙️ Modded</div>
+          </div>
+
+          <div class="server-ip" onclick="copyIP('65.21.232.238:27006')">65.21.232.238:27006</div>
+          <div class="helper-text">Klikk for å kopiere serveradresse</div>
+
+          <div class="server-status-line">
+            <div class="pill" id="atm10normal-status">⏳ Sjekker...</div>
+            <div class="pill" id="atm10normal-players">👥 Spillere: ...</div>
+            <div class="pill" id="atm10normal-ping">📡 Ping: ...</div>
+          </div>
+
+          <div class="motd" id="atm10normal-motd">Laster MOTD...</div>
+        </article>
+
+        <article class="server-card">
+          <div class="server-top">
+            <div>
               <h3 class="server-name">Vanilla</h3>
               <p class="server-desc">Ren survival med Paper, uten teleport og economy. Bare klassisk Minecraft.</p>
             </div>
@@ -513,6 +534,12 @@
         <h2>Spillerliste — ATM10 TTS</h2>
         <p>Spillere som er online akkurat nå.</p>
         <div id="atm10-player-list" class="player-empty">Laster spillerliste...</div>
+      </article>
+
+      <article class="card">
+        <h2>Spillerliste — ATM10</h2>
+        <p>Spillere som er online akkurat nå.</p>
+        <div id="atm10normal-player-list" class="player-empty">Laster spillerliste...</div>
       </article>
 
       <article class="card">
@@ -615,6 +642,7 @@
     }
 
     updateServer("atm10", "atm10tts.survivalnorge.no");
+    updateServer("atm10normal", "65.21.232.238:27006");
     updateServer("vanilla", "play.survivalnorge.no");
   </script>
 </body>
