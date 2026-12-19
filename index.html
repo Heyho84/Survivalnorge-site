@@ -147,6 +147,53 @@
       border-color: rgba(255,255,255,0.18);
     }
 
+    .incident-banner {
+      margin: 0 0 32px;
+      padding: clamp(24px, 5vw, 42px);
+      text-align: center;
+      border: 1px solid rgba(255, 123, 123, 0.55);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 123, 123, 0.14), rgba(70, 18, 36, 0.30));
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.20);
+      color: var(--danger);
+    }
+
+    .incident-banner[hidden] {
+      display: none;
+    }
+
+    .incident-banner[data-level="partial"] {
+      color: var(--warning);
+      border-color: rgba(255, 209, 102, 0.45);
+      background: linear-gradient(145deg, rgba(255, 209, 102, 0.10), rgba(73, 41, 12, 0.25));
+    }
+
+    .incident-icon {
+      font-size: 32px;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .incident-banner h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(21px, 4vw, 34px);
+      line-height: 1.25;
+      margin: 0 0 12px;
+    }
+
+    .incident-banner p {
+      max-width: 700px;
+      margin: 0 auto 20px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .incident-banner .btn {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: currentColor;
+    }
+
     .section-title {
       margin: 0 0 18px;
       font-size: 28px;
@@ -442,6 +489,15 @@
       </div>
     </section>
 
+    <section class="incident-banner" id="incident-banner" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <div class="incident-icon" aria-hidden="true">⚠</div>
+      <h2 id="incident-title"></h2>
+      <p id="incident-message"></p>
+      <a class="btn btn-secondary" href="https://discord.gg/4n9xAeGeyn" target="_blank" rel="noopener noreferrer">
+        Følg med på Discord
+      </a>
+    </section>
+
     <section id="servere">
       <h2 class="section-title">Servere</h2>
 
@@ -602,15 +658,36 @@
       return "📡 Ping: Ukjent";
     }
 
+    const STATUS_REFRESH_MS = 60000;
+    const INCIDENT_REFRESH_MS = 30000;
+    const INCIDENT_URL = "https://raw.githubusercontent.com/Heyho84/Survivalnorge-site/incident-status/incident.json";
+    const serverStates = { survival: "unknown", modded: "unknown" };
+    let reportedIncident = null;
+    let displayedIncident = null;
+
+    async function fetchJson(url, options = {}) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+
+      try {
+        const response = await fetch(url, { ...options, signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
     function updateServer(prefix, host) {
-      fetch(`https://api.mcsrvstat.us/2/${host}`)
-        .then(response => response.json())
+      return fetchJson(`https://api.mcsrvstat.us/2/${host}`)
         .then(data => {
           const statusEl = document.getElementById(`${prefix}-status`);
           const motdEl = document.getElementById(`${prefix}-motd`);
           const playersEl = document.getElementById(`${prefix}-players`);
           const pingEl = document.getElementById(`${prefix}-ping`);
           const playerListEl = document.getElementById(`${prefix}-player-list`);
+
+          if (typeof data.online !== "boolean") throw new Error("Invalid server status");
 
           if (data.online) {
             const online = data.players?.online ?? "?";
@@ -645,6 +722,7 @@
               playerListEl.textContent = "Ingen spillere online akkurat nå";
             }
 
+            return "online";
           } else {
             statusEl.innerHTML = `<span class="status-offline">🔴 Offline</span>`;
 
@@ -654,6 +732,7 @@
 
             playerListEl.className = "player-empty";
             playerListEl.textContent = "Serveren er offline akkurat nå";
+            return "offline";
           }
         })
 
@@ -669,12 +748,103 @@
 
           playerListEl.className = "player-empty";
           playerListEl.textContent = "Kunne ikke hente spillerliste akkurat nå";
+          return "unknown";
         });
     }
 
-    // Hent status for begge serverne
-    updateServer("survival", "play.survivalnorge.no:25565");
-    updateServer("modded", "play.survivalnorge.no:25566");
+    function incidentView() {
+      const offline = [
+        ["Survival", serverStates.survival],
+        ["Modded", serverStates.modded]
+      ].filter(([, state]) => state === "offline").map(([name]) => name);
+
+      const reported = reportedIncident?.active === true
+        && Date.parse(reportedIncident.expiresAt) > Date.now();
+
+      if (offline.length === 2) {
+        return {
+          level: "major",
+          title: "Midlertidige driftsproblemer",
+          message: "Serverne våre er midlertidig utilgjengelige på grunn av tekniske problemer. Vi beklager ulempene."
+        };
+      }
+
+      if (reported) {
+        return {
+          level: "major",
+          title: "Midlertidige driftsproblemer",
+          message: "Vi opplever tekniske problemer. Serverne kan være midlertidig utilgjengelige. Vi beklager ulempene."
+        };
+      }
+
+      if (offline.length === 1) {
+        return {
+          level: "partial",
+          title: `${offline[0]} er midlertidig nede`,
+          message: "Denne serveren er midlertidig utilgjengelig. Følg med på Discord for oppdateringer."
+        };
+      }
+
+      return null;
+    }
+
+    function renderIncident() {
+      const view = incidentView();
+      const key = view ? JSON.stringify(view) : null;
+      if (key === displayedIncident) return;
+      displayedIncident = key;
+
+      const banner = document.getElementById("incident-banner");
+      if (!view) {
+        banner.hidden = true;
+        return;
+      }
+
+      banner.dataset.level = view.level;
+      document.getElementById("incident-title").textContent = view.title;
+      document.getElementById("incident-message").textContent = view.message;
+      banner.hidden = false;
+    }
+
+    async function refreshServers() {
+      try {
+        const [survival, modded] = await Promise.all([
+          updateServer("survival", "play.survivalnorge.no:25565"),
+          updateServer("modded", "play.survivalnorge.no:25566")
+        ]);
+        serverStates.survival = survival;
+        serverStates.modded = modded;
+        renderIncident();
+      } finally {
+        setTimeout(refreshServers, STATUS_REFRESH_MS);
+      }
+    }
+
+    async function refreshReportedIncident() {
+      try {
+        const data = await fetchJson(
+          `${INCIDENT_URL}?t=${Math.floor(Date.now() / INCIDENT_REFRESH_MS)}`,
+          { cache: "no-store" }
+        );
+        if (typeof data.active !== "boolean"
+            || !Number.isFinite(Date.parse(data.updatedAt))
+            || (data.active && !Number.isFinite(Date.parse(data.expiresAt)))) {
+          throw new Error("Invalid incident status");
+        }
+        if (!reportedIncident || Date.parse(data.updatedAt) >= Date.parse(reportedIncident.updatedAt)) {
+          reportedIncident = data;
+        }
+      } catch {
+        // The public server checks remain authoritative if the optional incident feed fails.
+        // An already-reported incident expires automatically.
+      } finally {
+        renderIncident();
+        setTimeout(refreshReportedIncident, INCIDENT_REFRESH_MS);
+      }
+    }
+
+    refreshServers();
+    refreshReportedIncident();
   </script>
 </body>
 </html>
