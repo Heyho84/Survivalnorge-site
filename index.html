@@ -23,8 +23,8 @@
       --accent: #55f2c3;
       --accent-dark: #2fd3a5;
       --accent-glow: rgba(85,242,195,0.25);
-      --card-bg: rgba(10, 18, 36, 0.58);
-      --card-bg-hover: rgba(14, 24, 46, 0.72);
+      --card-bg: rgba(10,18,36,0.58);
+      --card-bg-hover: rgba(14,24,46,0.72);
       --success: #64e291;
       --warning: #ffd166;
       --danger: #ff7b7b;
@@ -156,14 +156,14 @@
 
     .server-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 18px;
       margin: 34px 0 24px;
     }
 
     .info-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 18px;
       margin: 0 0 24px;
     }
@@ -296,6 +296,7 @@
       line-height: 1.6;
       font-family: monospace;
       min-height: 42px;
+      white-space: pre-line;
     }
 
     .status-online {
@@ -363,7 +364,7 @@
       bottom: 22px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: rgba(14, 22, 38, 0.94);
+      background: rgba(14,22,38,0.94);
       color: white;
       border: 1px solid rgba(85,242,195,0.25);
       padding: 12px 18px;
@@ -418,11 +419,13 @@
     }
   </style>
 </head>
+
 <body>
   <main class="container">
     <section class="hero">
       <div class="badge">Gaming community for voksne</div>
       <h1>SurvivalNorge</h1>
+
       <p class="lead">
         Et norsk gaming community med fokus på survival, multiplayer og hyggelig stemning.
         Bli med på Discord og velg serveren som passer deg best.
@@ -432,6 +435,7 @@
         <a class="btn btn-primary" href="https://discord.gg/4n9xAeGeyn" target="_blank" rel="noopener noreferrer">
           Join Discord 🚀
         </a>
+
         <a class="btn btn-secondary" href="#servere">
           Se serverne
         </a>
@@ -442,74 +446,79 @@
       <h2 class="section-title">Servere</h2>
 
       <div class="server-grid">
+
+        <!-- SURVIVAL -->
         <article class="server-card">
           <div class="server-top">
             <div>
-              <h3 class="server-name">ATM10 TTS</h3>
-              <p class="server-desc">Modded Minecraft med ATM10 TTS for deg som vil ha mer innhold og progresjon.</p>
+              <h3 class="server-name">Survival</h3>
+              <p class="server-desc">
+                Ren survival med Paper, uten teleport og economy. Bare klassisk Minecraft.
+              </p>
             </div>
-            <div class="server-type">🧪 Modded</div>
+
+            <div class="server-type">🌲 Survival</div>
           </div>
 
-          <div class="server-ip" onclick="copyIP('atm10tts.survivalnorge.no')">atm10tts.survivalnorge.no</div>
-          <div class="helper-text">Klikk for å kopiere serveradresse</div>
+          <div class="server-ip" onclick="copyIP('play.survivalnorge.no:25565')">
+            play.survivalnorge.no:25565
+          </div>
+
+          <div class="helper-text">
+            Klikk for å kopiere serveradresse
+          </div>
 
           <div class="server-status-line">
-            <div class="pill" id="atm10-status">⏳ Sjekker...</div>
-            <div class="pill" id="atm10-players">👥 Spillere: ...</div>
-            <div class="pill" id="atm10-ping">📡 Ping: ...</div>
+            <div class="pill" id="survival-status">⏳ Sjekker...</div>
+            <div class="pill" id="survival-players">👥 Spillere: ...</div>
+            <div class="pill" id="survival-ping">📡 Ping: ...</div>
           </div>
 
-          <div class="motd" id="atm10-motd">Laster MOTD...</div>
+          <div class="motd" id="survival-motd">
+            Laster MOTD...
+          </div>
         </article>
 
+        <!-- MODDED -->
         <article class="server-card">
           <div class="server-top">
             <div>
               <h3 class="server-name">Modded</h3>
-              <p class="server-desc">Modded Minecraft med den vanlige ATM10-pakken.</p>
+              <p class="server-desc">
+                Minecraft med mods som gir mer innhold, nye muligheter og større variasjon.
+              </p>
             </div>
+
             <div class="server-type">⚙️ Modded</div>
           </div>
 
-          <div class="server-ip" onclick="copyIP('atm10.survivalnorge.no')">play.survivalnorge.no:25566</div>
-          <div class="helper-text">Klikk for å kopiere serveradresse</div>
+          <div class="server-ip" onclick="copyIP('play.survivalnorge.no:25566')">
+            play.survivalnorge.no:25566
+          </div>
+
+          <div class="helper-text">
+            Klikk for å kopiere serveradresse
+          </div>
 
           <div class="server-status-line">
-            <div class="pill" id="atm10normal-status">⏳ Sjekker...</div>
-            <div class="pill" id="atm10normal-players">👥 Spillere: ...</div>
-            <div class="pill" id="atm10normal-ping">📡 Ping: ...</div>
+            <div class="pill" id="modded-status">⏳ Sjekker...</div>
+            <div class="pill" id="modded-players">👥 Spillere: ...</div>
+            <div class="pill" id="modded-ping">📡 Ping: ...</div>
           </div>
 
-          <div class="motd" id="atm10normal-motd">Laster MOTD...</div>
+          <div class="motd" id="modded-motd">
+            Laster MOTD...
+          </div>
         </article>
 
-        <article class="server-card">
-          <div class="server-top">
-            <div>
-              <h3 class="server-name">Vanilla</h3>
-              <p class="server-desc">Ren survival med Paper, uten teleport og economy. Bare klassisk Minecraft.</p>
-            </div>
-            <div class="server-type">🌲 Vanilla</div>
-          </div>
-
-          <div class="server-ip" onclick="copyIP('play.survivalnorge.no')">play.survivalnorge.no</div>
-          <div class="helper-text">Klikk for å kopiere serveradresse</div>
-
-          <div class="server-status-line">
-            <div class="pill" id="vanilla-status">⏳ Sjekker...</div>
-            <div class="pill" id="vanilla-players">👥 Spillere: ...</div>
-            <div class="pill" id="vanilla-ping">📡 Ping: ...</div>
-          </div>
-
-          <div class="motd" id="vanilla-motd">Laster MOTD...</div>
-        </article>
       </div>
     </section>
 
+    <!-- DISCORD -->
     <section class="discord-wrap">
       <div class="discord-box">
         <h2>Discord</h2>
+
         <p>
           Bli med i Discord-serveren for å chatte, få serverinfo og holde deg oppdatert på hva som skjer i communityet.
         </p>
@@ -529,24 +538,27 @@
       </div>
     </section>
 
+    <!-- SPILLERLISTER -->
     <section class="info-grid">
+
       <article class="card">
-        <h2>Spillerliste — ATM10 TTS</h2>
+        <h2>Spillerliste — Survival</h2>
         <p>Spillere som er online akkurat nå.</p>
-        <div id="atm10-player-list" class="player-empty">Laster spillerliste...</div>
+
+        <div id="survival-player-list" class="player-empty">
+          Laster spillerliste...
+        </div>
       </article>
 
       <article class="card">
-        <h2>Spillerliste — ATM10</h2>
+        <h2>Spillerliste — Modded</h2>
         <p>Spillere som er online akkurat nå.</p>
-        <div id="atm10normal-player-list" class="player-empty">Laster spillerliste...</div>
+
+        <div id="modded-player-list" class="player-empty">
+          Laster spillerliste...
+        </div>
       </article>
 
-      <article class="card">
-        <h2>Spillerliste — Vanilla</h2>
-        <p>Spillere som er online akkurat nå.</p>
-        <div id="vanilla-player-list" class="player-empty">Laster spillerliste...</div>
-      </article>
     </section>
 
     <div class="footer">
@@ -554,14 +566,19 @@
     </div>
   </main>
 
-  <div class="toast" id="toast">Serveradresse kopiert!</div>
+  <div class="toast" id="toast">
+    Serveradresse kopiert!
+  </div>
 
   <script>
     function showToast(message) {
       const toast = document.getElementById("toast");
+
       toast.textContent = message;
       toast.classList.add("show");
+
       clearTimeout(window.toastTimeout);
+
       window.toastTimeout = setTimeout(() => {
         toast.classList.remove("show");
       }, 2200);
@@ -600,11 +617,12 @@
             const max = data.players?.max ?? "?";
 
             statusEl.innerHTML = `<span class="status-online">🟢 Online</span>`;
+
             playersEl.textContent = `👥 Spillere: ${online}/${max}`;
             pingEl.textContent = formatPingValue(data.debug?.ping);
 
             if (data.motd && data.motd.clean && data.motd.clean.length) {
-              motdEl.innerHTML = data.motd.clean.join("<br>");
+              motdEl.textContent = data.motd.clean.join("\n");
             } else {
               motdEl.textContent = "Ingen MOTD tilgjengelig";
             }
@@ -612,38 +630,51 @@
             const playerNames = data.players?.list || [];
 
             if (playerNames.length > 0) {
-              const wrapped = playerNames
-                .map(name => `<div class="player-item">${name}</div>`)
-                .join("");
               playerListEl.className = "player-list";
-              playerListEl.innerHTML = wrapped;
+
+              playerListEl.replaceChildren(...playerNames.map(name => {
+                const item = document.createElement("div");
+
+                item.className = "player-item";
+                item.textContent = name;
+
+                return item;
+              }));
             } else {
               playerListEl.className = "player-empty";
               playerListEl.textContent = "Ingen spillere online akkurat nå";
             }
+
           } else {
             statusEl.innerHTML = `<span class="status-offline">🔴 Offline</span>`;
+
             motdEl.textContent = "";
             playersEl.textContent = "👥 Spillere: 0/0";
             pingEl.textContent = "📡 Ping: Offline";
+
             playerListEl.className = "player-empty";
             playerListEl.textContent = "Serveren er offline akkurat nå";
           }
         })
+
         .catch(() => {
-          document.getElementById(`${prefix}-status`).innerHTML = `<span class="status-unknown">⚪ Ukjent</span>`;
+          document.getElementById(`${prefix}-status`).innerHTML =
+            `<span class="status-unknown">⚪ Ukjent</span>`;
+
           document.getElementById(`${prefix}-motd`).textContent = "";
           document.getElementById(`${prefix}-players`).textContent = "👥 Spillere: Ukjent";
           document.getElementById(`${prefix}-ping`).textContent = "📡 Ping: Ukjent";
+
           const playerListEl = document.getElementById(`${prefix}-player-list`);
+
           playerListEl.className = "player-empty";
           playerListEl.textContent = "Kunne ikke hente spillerliste akkurat nå";
         });
     }
 
-    updateServer("atm10", "play.survivalnorge.no:25566");
-    updateServer("atm10normal", "65.21.232.238:27006");
-    updateServer("vanilla", "play.survivalnorge.no");
+    // Hent status for begge serverne
+    updateServer("survival", "play.survivalnorge.no:25565");
+    updateServer("modded", "play.survivalnorge.no:25566");
   </script>
 </body>
 </html>
