@@ -1,0 +1,76 @@
+name: Publiser driftsvarsel
+
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: 'outage = vis varsel, clear = fjern manuelt varsel'
+        type: choice
+        required: true
+        default: clear
+        options:
+          - outage
+          - clear
+      event_time:
+        description: 'UTC-tidspunkt fra Home Assistant (valgfritt)'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: incident-status-update
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INCIDENT_STATE: ${{ inputs.state }}
+      EVENT_TIME: ${{ inputs.event_time }}
+    steps:
+      - name: Oppdater separat statusgren
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$INCIDENT_STATE" in
+            outage|clear) ;;
+            *) echo "Invalid state"; exit 1 ;;
+          esac
+          now=$(date -u +%s)
+          if [[ -n "$EVENT_TIME" ]]; then
+            event_epoch=$(date -u -d "$EVENT_TIME" +%s)
+          else
+            event_epoch=$now
+          fi
+          if (( event_epoch > now + 120 || event_epoch < now - 1800 )); then
+            echo "Ignoring event outside the allowed time window"
+            exit 0
+          fi
+          endpoint="repos/$GITHUB_REPOSITORY/contents/incident.json"
+          current=$(gh api --method GET "$endpoint" -f ref=incident-status)
+          sha=$(jq -r '.sha' <<< "$current")
+          previous=$(jq -r '.content' <<< "$current" | base64 -d | jq -r '.updatedAt')
+          previous_epoch=$(date -u -d "$previous" +%s)
+          if (( event_epoch < previous_epoch )); then
+            echo "Ignoring an older event"
+            exit 0
+          fi
+          updated=$(date -u -d "@$event_epoch" +%Y-%m-%dT%H:%M:%SZ)
+          if [[ "$INCIDENT_STATE" == outage ]]; then
+            expiry=$(date -u -d "@$((event_epoch + 1800))" +%Y-%m-%dT%H:%M:%SZ)
+            json=$(jq -n --arg updated "$updated" --arg expiry "$expiry" '{active:true,updatedAt:$updated,expiresAt:$expiry}')
+          else
+            json=$(jq -n --arg updated "$updated" '{active:false,updatedAt:$updated,expiresAt:null}')
+          fi
+          encoded=$(printf '%s\n' "$json" | base64 -w0)
+          gh api --method PUT "$endpoint" \
+            -f branch=incident-status \
+            -f message="Update public incident signal: $INCIDENT_STATE" \
+            -f sha="$sha" \
+            -f content="$encoded" > /dev/null
+          echo "Incident status updated."
